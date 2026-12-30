@@ -6,10 +6,14 @@ import { useTranslation } from 'react-i18next'
 export function LandingPage() {
     const navigate = useNavigate()
     const { t } = useTranslation()
+    const version = import.meta.env.VITE_APP_VERSION ?? 'dev'
+    const buildDate = import.meta.env.VITE_BUILD_DATE ?? ''
 
     const handleNavigateToEditor = () => {
         void navigate('/editor')
     }
+
+    const formattedBuildDate = buildDate ? new Date(buildDate).toLocaleDateString() : ''
 
     return (
         <Box sx={{ minHeight: '100vh', bgcolor: 'background.default' }}>
@@ -69,6 +73,9 @@ export function LandingPage() {
                     </Typography>
                     <Typography variant="body2" sx={{ mt: 1 }}>
                         {t('landingPage.copyright')}
+                    </Typography>
+                    <Typography variant="body2" sx={{ mt: 1, color: 'grey.400' }}>
+                        Version: {version}{formattedBuildDate ? ` (${formattedBuildDate})` : ''}
                     </Typography>
                     <Box sx={{ mt: 2, display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
                         <Typography
