@@ -2,7 +2,7 @@ import { LABEL_POSITIONS } from '../model/station'
 import { useEffect, useRef, useState, useMemo, useCallback } from 'react'
 
 import { useEditorStore, type EditorTool } from '../store/editorStore'
-import { snapPointToOctolinear } from '../geometry/octolinear'
+import { computeSegmentPreviewPoints, PREVIEW_STATION_HOVER_RADIUS } from './segmentPreview'
 import { useMapExport } from './useMapExport'
 import { useEditorKeyboardShortcuts } from './useEditorKeyboardShortcuts'
 import { useCanvasInteractions } from './useCanvasInteractions'
@@ -435,11 +435,18 @@ export function EditorCanvas() {
             ? stations[pendingStationId]
             : null
 
-    const previewEndPoint =
+    // Preview mirrors the route addSegment will commit when the pointer hovers
+    // a target station; otherwise it shows a straight 45°-snapped hint.
+    const previewPoints =
         pendingStation && pointerWorldPosition
-            ? freeformMode
-                ? pointerWorldPosition
-                : snapPointToOctolinear(pendingStation, pointerWorldPosition)
+            ? computeSegmentPreviewPoints({
+                from: pendingStation,
+                pointer: pointerWorldPosition,
+                stations: Object.values(stations),
+                excludeStationId: pendingStation.id,
+                freeformMode,
+                hoverRadius: PREVIEW_STATION_HOVER_RADIUS,
+            })
             : null
 
     const handleSetActiveTool = useCallback((tool: EditorTool) => {
@@ -720,11 +727,10 @@ export function EditorCanvas() {
 
                     {showInteractiveHandlesForExport && activeTool === 'segment' &&
                         pendingStation &&
-                        previewEndPoint &&
+                        previewPoints &&
                         selectedLineId && (
                             <PreviewLine
-                                fromStation={pendingStation}
-                                toPoint={previewEndPoint}
+                                points={previewPoints}
                                 lineColor={lines[selectedLineId]?.color || '#1976d2'}
                             />
                         )}

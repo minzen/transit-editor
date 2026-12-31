@@ -3,71 +3,49 @@ import { render } from '@testing-library/react'
 import { PreviewLine } from './PreviewLine'
 
 describe('PreviewLine', () => {
-    const mockFromStation = { x: 0, y: 0 }
-    const mockToPoint = { x: 100, y: 100 }
     const mockLineColor = '#ff0000'
 
-    it('renders line with correct coordinates', () => {
+    it('renders a straight path through two points', () => {
         const { container } = render(
             <PreviewLine
-                fromStation={mockFromStation}
-                toPoint={mockToPoint}
+                points={[{ x: 0, y: 0 }, { x: 100, y: 100 }]}
                 lineColor={mockLineColor}
             />
         )
 
-        const line = container.querySelector('line')
-        expect(line).toHaveAttribute('x1', '0')
-        expect(line).toHaveAttribute('y1', '0')
-        expect(line).toHaveAttribute('x2', '100')
-        expect(line).toHaveAttribute('y2', '100')
+        const path = container.querySelector('path')
+        expect(path).toHaveAttribute('d', 'M 0 0 L 100 100')
     })
 
-    it('renders line with correct color', () => {
+    it('renders a routed multi-point path with a rounded bend', () => {
         const { container } = render(
             <PreviewLine
-                fromStation={mockFromStation}
-                toPoint={mockToPoint}
+                points={[{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 50 }]}
                 lineColor={mockLineColor}
             />
         )
 
-        const line = container.querySelector('line')
-        expect(line).toHaveAttribute('stroke', '#ff0000')
+        const path = container.querySelector('path')
+        const d = path?.getAttribute('d') ?? ''
+        expect(d.startsWith('M 0 0')).toBe(true)
+        expect(d).toContain('Q 100 0')
+        expect(d.endsWith('L 100 50')).toBe(true)
     })
 
-    it('renders line with correct stroke styling', () => {
+    it('renders with the line color and dashed preview styling', () => {
         const { container } = render(
             <PreviewLine
-                fromStation={mockFromStation}
-                toPoint={mockToPoint}
-                lineColor={mockLineColor}
+                points={[{ x: 50, y: 75 }, { x: 200, y: 300 }]}
+                lineColor="#00ff00"
             />
         )
 
-        const line = container.querySelector('line')
-        expect(line).toHaveAttribute('stroke-width', '6')
-        expect(line).toHaveAttribute('stroke-linecap', 'round')
-        expect(line).toHaveAttribute('stroke-dasharray', '12 12')
-        expect(line).toHaveAttribute('opacity', '0.45')
-    })
-
-    it('renders line with different coordinates', () => {
-        const from = { x: 50, y: 75 }
-        const to = { x: 200, y: 300 }
-        const { container } = render(
-            <PreviewLine
-                fromStation={from}
-                toPoint={to}
-                lineColor='#00ff00'
-            />
-        )
-
-        const line = container.querySelector('line')
-        expect(line).toHaveAttribute('x1', '50')
-        expect(line).toHaveAttribute('y1', '75')
-        expect(line).toHaveAttribute('x2', '200')
-        expect(line).toHaveAttribute('y2', '300')
-        expect(line).toHaveAttribute('stroke', '#00ff00')
+        const path = container.querySelector('path')
+        expect(path).toHaveAttribute('stroke', '#00ff00')
+        expect(path).toHaveAttribute('stroke-width', '6')
+        expect(path).toHaveAttribute('stroke-linecap', 'round')
+        expect(path).toHaveAttribute('stroke-dasharray', '12 12')
+        expect(path).toHaveAttribute('opacity', '0.45')
+        expect(path).toHaveAttribute('fill', 'none')
     })
 })
