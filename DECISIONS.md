@@ -4,6 +4,30 @@ This file records choices that future contributors should not have to rediscover
 
 Statuses: `proposed`, `accepted`, `superseded`, or `rejected`.
 
+## DEC-003: Segment preview mirrors the committed route
+
+- Date: 2026-12-31
+- Status: accepted
+
+### Context
+
+The segment-drawing preview showed a straight 45°-snapped ray from the pending station, while `addSegment` commits a smart octolinear route that is usually an L-shaped path with a 90° bend (horizontal-first or vertical-first, chosen to avoid other stations). The preview therefore misrepresented the segment about to be drawn.
+
+### Decision
+
+When the pointer hovers another station (within `PREVIEW_STATION_HOVER_RADIUS`, a fixed world-unit radius in src/editor/segmentPreview.ts), the preview computes the exact polyline `addSegment` will commit via `createSmartOctolinearPath` with the same obstacle set, and `PreviewLine` renders it with `buildRoundedPolylinePath` like `SegmentLayer`. Away from any station, the preview falls back to the previous straight 45°-snapped hint (raw pointer in freeform mode).
+
+The hover radius is fixed in world units, not derived from viewport zoom: reading `viewportRef.current` during render violates the react-hooks/refs lint rule, and subscribing to zoom would re-render the canvas on every wheel tick, which the imperative viewport-update architecture deliberately avoids. A world-unit radius scales with zoom exactly like the station hit circles themselves.
+
+### Alternatives considered
+
+- Always show an L-shaped route to the cursor position, even when not hovering a station: rejected because the committed segment always ends at a station centre, so a cursor-routed L-path would still misrepresent the result.
+- Derive the hover radius from viewport zoom via a store selector: rejected for the re-render cost above.
+
+### Consequences
+
+Preview routing logic must stay in sync with `addSegment` in src/store/slices/dataSlice.ts; changes to one should be mirrored in the other. Hovering a station that already shares a segment with the pending station still shows a route preview even though `addSegment` would only add the line to the existing segment.
+
 ## DEC-002: Update label placement with station movement
 
 - Date: 2026-09-18

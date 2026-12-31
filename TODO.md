@@ -11,9 +11,7 @@ Status markers:
 
 ## In progress
 
-
-Station-movement routing fix is verified on `feature/eight-position-label-placement`; ready for review against `develop`.
-No implementation work remains; the snapping fix is ready for review against `develop`.
+Segment preview routing fix is verified on `fix/segment-preview-routing` (uncommitted); ready for review against `develop`. Next action: user confirmation to commit and push.
 
 When starting an item, move it here and add its branch name and immediate next action. Reflect that same focus in `STATE.md`.
 
@@ -26,6 +24,8 @@ No prioritized items are currently recorded.
 - [ ] Include shapes as obstacles in segment auto-routing; current routing considers only other station centers (former roadmap 6.2).
 
 ## Recently completed
+
+- [x] Make the segment-drawing preview mirror the committed smart octolinear route (L-shaped 90° bends, obstacle avoidance) when hovering a target station; straight snapped hint otherwise (2026-12-31).
 
 - [x] Fix mobile station-routing browser regression with a viewport-relative fixture and exact per-step movement assertions; 30 desktop/mobile interaction tests pass.
 
